@@ -7,6 +7,8 @@ struct EntrySheet: View {
     var editing: Transaction? = nil
     /// 剪贴板自动检测传入的预填图片
     var prefillImage: UIImage? = nil
+    /// 快捷分类胶囊传入的预选分类
+    var defaultCategory: String? = nil
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
@@ -258,6 +260,8 @@ struct EntrySheet: View {
                     note = editing.note
                 } else if let prefillImage {
                     Task { await recognize(image: prefillImage) }
+                } else if let defaultCategory {
+                    categoryName = defaultCategory
                 }
             }
         }
