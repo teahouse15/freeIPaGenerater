@@ -1,30 +1,45 @@
 import SwiftUI
 
+/// Apple-Native Bento 设计 tokens（见 BENTO_UI_DESIGN_SPEC.md）
 enum Theme {
-    static let accent = Color(red: 0.545, green: 0.486, blue: 0.941) // #8B7CF0
+    /// 钴蓝主强调色
+    static let accent = Color(hex: "#2563EB")
+    static let income = Color(hex: "#10B981")
+    static let expense = Color(hex: "#EF4444")
+    static let warning = Color(hex: "#D97706")
 
     static func background(_ scheme: ColorScheme) -> Color {
-        scheme == .dark
-            ? Color(red: 0.090, green: 0.075, blue: 0.125)  // deep purple
-            : Color(red: 0.953, green: 0.941, blue: 0.980)  // #F3F0FA
+        scheme == .dark ? Color(hex: "#0F172A") : Color(hex: "#F3F5F8")
     }
 
     static func card(_ scheme: ColorScheme) -> Color {
-        scheme == .dark
-            ? Color(red: 0.141, green: 0.118, blue: 0.200)
-            : Color.white
+        scheme == .dark ? Color(hex: "#1E293B") : Color.white
     }
 
     static func muted(_ scheme: ColorScheme) -> Color {
-        scheme == .dark
-            ? Color(red: 0.663, green: 0.627, blue: 0.749)
-            : Color(red: 0.494, green: 0.471, blue: 0.565)
+        scheme == .dark ? Color(hex: "#94A3B8") : Color(hex: "#64748B")
     }
 
+    /// 胶囊选中态 / 筛选高亮 / 浅蓝按钮底
     static func highlight(_ scheme: ColorScheme) -> Color {
-        scheme == .dark
-            ? Color(red: 0.243, green: 0.208, blue: 0.373)
-            : Color(red: 0.910, green: 0.886, blue: 0.980)
+        scheme == .dark ? Color(hex: "#1E3A8A").opacity(0.45) : Color(hex: "#EFF6FF")
+    }
+
+    static func incomeSoft(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(hex: "#34D399").opacity(0.16) : Color(hex: "#ECFDF5")
+    }
+
+    static func warningSoft(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(hex: "#FBBF24").opacity(0.16) : Color(hex: "#FEF3C7")
+    }
+
+    static func divider(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(hex: "#334155") : Color(hex: "#F1F5F9")
+    }
+
+    /// 进度条 / 柱状图轨道底色
+    static func track(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(hex: "#334155") : Color(hex: "#E2E8F0")
     }
 
     static let cardRadius: CGFloat = 24
@@ -49,6 +64,7 @@ struct CardModifier: ViewModifier {
         content
             .background(Theme.card(scheme))
             .clipShape(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
+            .shadow(color: Color.black.opacity(scheme == .dark ? 0.30 : 0.04), radius: 16, x: 0, y: 4)
     }
 }
 
@@ -112,6 +128,16 @@ enum DateFmt {
         return f.string(from: date)
     }
 
+    /// 概览最近动态副标题用的短日期：今天 / 昨天 / M月d日
+    static func shortDay(_ date: Date) -> String {
+        if cal.isDateInToday(date) { return "今天" }
+        if cal.isDateInYesterday(date) { return "昨天" }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "zh_CN")
+        f.dateFormat = "M月d日"
+        return f.string(from: date)
+    }
+
     static func time(_ date: Date) -> String {
         let f = DateFormatter()
         f.dateFormat = "HH:mm"
@@ -125,9 +151,17 @@ enum DateFmt {
         return f.string(from: date)
     }
 
+    static func monthShort(_ date: Date) -> String {
+        "\(cal.component(.month, from: date))月"
+    }
+
     static func monthRange(_ date: Date) -> (start: Date, end: Date) {
         let start = cal.date(from: cal.dateComponents([.year, .month], from: date)) ?? date
         let end = cal.date(byAdding: .month, value: 1, to: start) ?? date
         return (start, end)
+    }
+
+    static func isCurrentMonth(_ date: Date) -> Bool {
+        cal.isDate(date, equalTo: Date(), toGranularity: .month)
     }
 }
