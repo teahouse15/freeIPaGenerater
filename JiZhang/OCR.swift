@@ -73,15 +73,15 @@ enum OCR {
 
         // 金额提取优先级：¥/￥ 标记 > 独立成行的大字金额（字号最高）> 实付/金额标签行 > 独立整数 > 任意两位小数
         // 不再用「最大候选」兜底，避免抓到 600ml 这类规格数字
-        let candidates = ocrLines.flatMap { candidates(in: $0) }
+        let allCandidates = ocrLines.flatMap { candidates(in: $0) }
         func pick(_ pool: [Candidate]) -> Candidate? {
             pool.sorted {
                 if $0.height != $1.height { return $0.height > $1.height }
                 return $0.hasDecimal && !$1.hasDecimal
             }.first
         }
-        let normal = candidates.filter { !$0.discountLine }
-        if let v = pick(normal.filter { $0.marked }) ?? pick(candidates.filter { $0.marked }) {
+        let normal = allCandidates.filter { !$0.discountLine }
+        if let v = pick(normal.filter { $0.marked }) ?? pick(allCandidates.filter { $0.marked }) {
             result.amountCents = v.cents
         } else if let v = pick(normal.filter { $0.standalone && $0.hasDecimal }) {
             result.amountCents = v.cents
