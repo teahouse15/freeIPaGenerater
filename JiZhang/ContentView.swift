@@ -16,44 +16,37 @@ struct ContentView: View {
         ZStack(alignment: .bottom) {
             Group {
                 switch selectedTab {
-                case 0: HomeView()
+                case 0: HomeView(selectedTab: $selectedTab)
                 case 1: DetailView()
                 default: BillsView()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            // 右下角悬浮 + 按钮
-            VStack {
-                Spacer()
-                HStack {
-                    Spacer()
-                    Button {
-                        showEntry = true
-                    } label: {
-                        Image(systemName: "plus")
-                            .font(.title2.weight(.semibold))
-                            .foregroundStyle(.white)
-                            .frame(width: 60, height: 60)
-                            .background(Theme.accent)
-                            .clipShape(Circle())
-                            .shadow(color: Theme.accent.opacity(0.4), radius: 12, x: 0, y: 6)
-                    }
-                    .padding(.trailing, 22)
-                    .padding(.bottom, 96)
+            // 双岛底栏：左侧毛玻璃胶囊 Tab + 右侧钴蓝圆形 FAB
+            HStack(spacing: 12) {
+                HStack(spacing: 4) {
+                    tabButton(index: 0, title: "概览", icon: "square.grid.2x2")
+                    tabButton(index: 1, title: "流水", icon: "list.bullet")
+                    tabButton(index: 2, title: "洞察", icon: "chart.pie")
+                }
+                .padding(6)
+                .background(.ultraThinMaterial)
+                .clipShape(Capsule())
+                .shadow(color: Color.black.opacity(scheme == .dark ? 0.4 : 0.08), radius: 16, x: 0, y: 6)
+
+                Button {
+                    showEntry = true
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.title2.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 58, height: 58)
+                        .background(Theme.accent)
+                        .clipShape(Circle())
+                        .shadow(color: Theme.accent.opacity(0.36), radius: 10, x: 0, y: 5)
                 }
             }
-
-            // 悬浮胶囊底栏
-            HStack(spacing: 4) {
-                tabButton(index: 0, title: "本周期", icon: "house")
-                tabButton(index: 1, title: "明细", icon: "list.bullet")
-                tabButton(index: 2, title: "账单", icon: "chart.bar")
-            }
-            .padding(6)
-            .background(Theme.card(scheme).opacity(0.95))
-            .clipShape(Capsule())
-            .shadow(color: Color.black.opacity(scheme == .dark ? 0.4 : 0.08), radius: 16, x: 0, y: 6)
             .padding(.horizontal, 20)
             .padding(.bottom, 14)
         }
